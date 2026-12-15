@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-iso3166-dji
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.djimarketentrycompliance.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-iso3166-dji")
+  (:iri-base "https://itonami.cloud/ns/dji-market-entry-compliance#")
+
+  (class :dji-market-entry-compliance/RccmEntity
+    (:extends [:kotoba/Resource])
+    (:implements [:dji-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :dji-market-entry-compliance/entityId)
+    (:required [:dji-market-entry-compliance/entityId :dji-market-entry-compliance/legalName :dji-market-entry-compliance/registrationDate :dji-market-entry-compliance/registrationVerified :dji-market-entry-compliance/entityType])
+    (:invariant "ProcurementBid.submittingEntity.rccmRegistrationVerified == true")
+    (:meaning "Enforces that no procurement bid can proceed past the governor stage unless the submitting entity has a verified RCCM registration."))
+
+  (class :dji-market-entry-compliance/ProcurementBid
+    (:extends [:kotoba/Resource])
+    (:implements [:dji-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :dji-market-entry-compliance/bidId)
+    (:required [:dji-market-entry-compliance/bidId :dji-market-entry-compliance/submittedAt :dji-market-entry-compliance/bidAmount :dji-market-entry-compliance/engagementFeePaid :dji-market-entry-compliance/engagementFeeAmount :dji-market-entry-compliance/status :dji-market-entry-compliance/entityId])
+    (:invariant "ProcurementBid.engagementFeePaid == true implies ProcurementBid.engagementFeeAmount > 0")
+    (:meaning "Ensures that the engagement fee recorded on a bid matches the fee required by the procurement notice."))
+
+  (class :dji-market-entry-compliance/ComplianceGovernorCheck
+    (:extends [:kotoba/Resource])
+    (:implements [:dji-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :dji-market-entry-compliance/checkId)
+    (:required [:dji-market-entry-compliance/checkId :dji-market-entry-compliance/checkName :dji-market-entry-compliance/passed :dji-market-entry-compliance/evaluatedAt :dji-market-entry-compliance/confidenceScore :dji-market-entry-compliance/bidId])
+    (:invariant "AuditLedgerEntry.immutable == true for all committed entries")
+    (:meaning "Guarantees that once an audit ledger entry is committed, it cannot be modified or deleted."))
+
+  (class :dji-market-entry-compliance/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:dji-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :dji-market-entry-compliance/entryId)
+    (:required [:dji-market-entry-compliance/entryId :dji-market-entry-compliance/recordedAt :dji-market-entry-compliance/actionTaken :dji-market-entry-compliance/phaseNumber :dji-market-entry-compliance/immutable :dji-market-entry-compliance/checkId])
+    (:invariant "RolloutPhase.gatesEnabled == true is required before any commit action in that phase")
+    (:meaning "Prevents actuation of compliance decisions in phases where actuation gates are not yet enabled."))
+
+  (class :dji-market-entry-compliance/RolloutPhase
+    (:extends [:kotoba/Resource])
+    (:implements [:dji-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :dji-market-entry-compliance/phaseId)
+    (:required [:dji-market-entry-compliance/phaseId :dji-market-entry-compliance/phaseName :dji-market-entry-compliance/activatedAt :dji-market-entry-compliance/gatesEnabled :dji-market-entry-compliance/approvalRequired :dji-market-entry-compliance/entryId])
+    (:invariant "ComplianceGovernorCheck.confidenceScore >= configuredFloor is required for automatic commit")
+    (:meaning "Blocks bids from automatic commit when the MarketEntry-LLM confidence score falls below the configured floor."))
+
+  (class :dji-market-entry-compliance/CultureCatalogEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:dji-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :dji-market-entry-compliance/catalogEntryId)
+    (:required [:dji-market-entry-compliance/catalogEntryId :dji-market-entry-compliance/factCategory :dji-market-entry-compliance/sourceUrl :dji-market-entry-compliance/verified :dji-market-entry-compliance/lastVerifiedAt :dji-market-entry-compliance/checkId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A cultural or regulatory fact entry from the culture catalog (ADR-2607171400 addendum 2, Wave 1) used to ground compliance checks."))
+
+  (relation :dji-market-entry-compliance/entitySubmittedBid
+    (:from :dji-market-entry-compliance/RccmEntity)
+    (:to :dji-market-entry-compliance/ProcurementBid)
+    (:foreign-key :dji-market-entry-compliance/entityId))
+
+  (relation :dji-market-entry-compliance/bidEvaluatedByCheck
+    (:from :dji-market-entry-compliance/ProcurementBid)
+    (:to :dji-market-entry-compliance/ComplianceGovernorCheck)
+    (:foreign-key :dji-market-entry-compliance/bidId))
+
+  (relation :dji-market-entry-compliance/checkRecordedInLedger
+    (:from :dji-market-entry-compliance/ComplianceGovernorCheck)
+    (:to :dji-market-entry-compliance/AuditLedgerEntry)
+    (:foreign-key :dji-market-entry-compliance/checkId))
+
+  (relation :dji-market-entry-compliance/ledgerEntryInPhase
+    (:from :dji-market-entry-compliance/AuditLedgerEntry)
+    (:to :dji-market-entry-compliance/RolloutPhase)
+    (:foreign-key :dji-market-entry-compliance/entryId))
+
+  (relation :dji-market-entry-compliance/checkGroundedByFact
+    (:from :dji-market-entry-compliance/ComplianceGovernorCheck)
+    (:to :dji-market-entry-compliance/CultureCatalogEntry)
+    (:foreign-key :dji-market-entry-compliance/checkId))
+
+  (action :dji-market-entry-compliance/register-rccm-entity
+    (:target :dji-market-entry-compliance/RccmEntity)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Register a new business entity in the RCCM commercial registry and initiate verification of its registration status."))
+
+  (action :dji-market-entry-compliance/submit-procurement-bid
+    (:target :dji-market-entry-compliance/ProcurementBid)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Submit a bid to a CNMP-governed public procurement process, triggering the MarketEntry-LLM advisor pipeline and the 7-check compliance governor."))
+
+  (action :dji-market-entry-compliance/evaluate-compliance-check
+    (:target :dji-market-entry-compliance/ComplianceGovernorCheck)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Run a single compliance governor check against a procurement bid, producing a pass/fail result with confidence scoring."))
+
+  (action :dji-market-entry-compliance/commit-audit-ledger-entry
+    (:target :dji-market-entry-compliance/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Append an immutable entry to the audit ledger recording a state transition or decision outcome."))
+
+  (action :dji-market-entry-compliance/activate-rollout-phase
+    (:target :dji-market-entry-compliance/RolloutPhase)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Advance the compliance system to the next rollout phase (0-3), enabling or disabling actuation gates and approval requirements."))
+
+  (action :dji-market-entry-compliance/verify-culture-catalog-fact
+    (:target :dji-market-entry-compliance/CultureCatalogEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Re-verify a cultural or regulatory fact against authoritative sources (.dj government domains, ILO NATLEX) and update the verification timestamp."))
+
+)
