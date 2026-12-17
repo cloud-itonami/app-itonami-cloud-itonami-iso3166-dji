@@ -8,19 +8,25 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace verifyCultureCatalogFact {
+export namespace confirmTaxonomyScheme {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    catalogEntryId: {
-      displayName: 'CatalogEntryId';
+    canonicalParentScheme: {
+      displayName: 'CanonicalParentScheme';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    checkId: {
-      displayName: 'CheckId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    codebookDigest: {
+      displayName: 'CodebookDigest';
+      multiplicity: false;
+      nullable: false;
       type: 'string';
     };
     createdAt: {
@@ -41,26 +47,38 @@ export namespace verifyCultureCatalogFact {
       nullable: false;
       type: 'string';
     };
-    factCategory: {
-      displayName: 'FactCategory';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    lastVerifiedAt: {
-      displayName: 'LastVerifiedAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
-    sourceUrl: {
-      displayName: 'SourceUrl';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    revisionLabel: {
+      displayName: 'RevisionLabel';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    schemeCode: {
+      displayName: 'SchemeCode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    schemeEntryId: {
+      displayName: 'SchemeEntryId';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -77,21 +95,17 @@ export namespace verifyCultureCatalogFact {
       nullable: false;
       type: 'string';
     };
-    verified: {
-      displayName: 'Verified';
-      multiplicity: false;
-      nullable: false;
-      type: 'boolean';
-    };
   };
 
   /**
-   * Re-verify a cultural or regulatory fact against authoritative sources (.dj government domains, ILO NATLEX) and update the verification timestamp.
+   * Confirm ISO3166-DJI scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.
    */
   export interface Params {
-    readonly catalogEntryId: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalParentScheme: ActionParam.PrimitiveType<'string'>;
 
-    readonly checkId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly codebookDigest: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -99,86 +113,90 @@ export namespace verifyCultureCatalogFact {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly factCategory: ActionParam.PrimitiveType<'string'>;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastVerifiedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly sourceUrl: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly revisionLabel?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly schemeCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly schemeEntryId: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly verified: ActionParam.PrimitiveType<'boolean'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Re-verify a cultural or regulatory fact against authoritative sources (.dj government domains, ILO NATLEX) and update the verification timestamp.
+     * Confirm ISO3166-DJI scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: verifyCultureCatalogFact.Params,
+      args: confirmTaxonomyScheme.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<verifyCultureCatalogFact.Params>,
+      args: ReadonlyArray<confirmTaxonomyScheme.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Re-verify a cultural or regulatory fact against authoritative sources (.dj government domains, ILO NATLEX) and update the verification timestamp.
+ * Confirm ISO3166-DJI scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} catalogEntryId
- * @param {ActionParam.PrimitiveType<"string">} [checkId]
+ * @param {ActionParam.PrimitiveType<"string">} canonicalParentScheme
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} codebookDigest
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} factCategory
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastVerifiedAt]
- * @param {ActionParam.PrimitiveType<"string">} sourceUrl
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [revisionLabel]
+ * @param {ActionParam.PrimitiveType<"string">} schemeCode
+ * @param {ActionParam.PrimitiveType<"string">} schemeEntryId
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"boolean">} verified
  */
-export interface verifyCultureCatalogFact extends ActionDefinition<verifyCultureCatalogFact.Signatures> {
+export interface confirmTaxonomyScheme extends ActionDefinition<confirmTaxonomyScheme.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'verifyCultureCatalogFact';
-    description: 'Re-verify a cultural or regulatory fact against authoritative sources (.dj government domains, ILO NATLEX) and update the verification timestamp.';
-    displayName: 'Verify Culture Catalog Fact';
+    apiName: 'confirmTaxonomyScheme';
+    description: 'Confirm ISO3166-DJI scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.';
+    displayName: 'Confirm Taxonomy Scheme';
     modifiedEntities: {
-      CultureCatalogEntry: {
+      Iso3166DjiSchemeEntry: {
         created: true;
         modified: false;
       };
     };
-    parameters: verifyCultureCatalogFact.ParamsDefinition;
-    rid: 'ri.action.verify-culture-catalog-fact';
+    parameters: confirmTaxonomyScheme.ParamsDefinition;
+    rid: 'ri.action.confirm-taxonomy-scheme';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'verify-culture-catalog-fact';
+    unsanitizedApiName: 'confirm-taxonomy-scheme';
 
-    signatures: verifyCultureCatalogFact.Signatures;
+    signatures: confirmTaxonomyScheme.Signatures;
   };
-  apiName: 'verifyCultureCatalogFact';
+  apiName: 'confirmTaxonomyScheme';
   type: 'action';
-  unsanitizedApiName: 'verify-culture-catalog-fact';
+  unsanitizedApiName: 'confirm-taxonomy-scheme';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const verifyCultureCatalogFact: verifyCultureCatalogFact = {
-  apiName: 'verifyCultureCatalogFact',
+export const confirmTaxonomyScheme: confirmTaxonomyScheme = {
+  apiName: 'confirmTaxonomyScheme',
   type: 'action',
-  unsanitizedApiName: 'verify-culture-catalog-fact',
+  unsanitizedApiName: 'confirm-taxonomy-scheme',
   osdkMetadata: $osdkMetadata,
 };
